@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes.workflows import router as workflows_router
+from src.api.routes.runs import router as runs_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s — %(message)s")
 
@@ -22,6 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(workflows_router)
+app.include_router(runs_router)
 
 
 @app.get("/health", tags=["health"])
