@@ -51,6 +51,11 @@ The frontend is available at **http://localhost:3000** and the API at **http://l
 | `OPENAI_API_KEY` | OpenAI secret key for GPT-4o calls | `sk-...` |
 | `VITE_API_URL` | Base URL the frontend uses for API calls | `http://localhost:8000` |
 
+## Demo Mode
+Set `OPENAI_API_KEY=mock` in `.env` to run without OpenAI credits.
+The parser returns a representative 5-node DAG and the executor
+returns mock responses — all DB persistence, KPI tracking, and
+dashboard features work identically to production mode.
 ## Example Usage
 
 ```python

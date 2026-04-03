@@ -3,6 +3,7 @@ import httpx
 from string import Template
 from typing import Any, Dict
 from openai import AsyncOpenAI
+from src.config import settings
 from src.parser.models import WorkflowNode, NodeType
 from src.executor.models import StepResult, ExecutionStatus
 
@@ -30,15 +31,18 @@ async def execute_node(node: WorkflowNode, run_context: Dict[str, Any]) -> StepR
 
         elif node.type == NodeType.llm_call:
             prompt_template = node.config.get("prompt", "")
-            # Substitute context variables
             prompt = Template(prompt_template).safe_substitute(**run_context)
-            model = node.config.get("model", "gpt-4o")
-            
-            response = await _get_openai_client().chat.completions.create(
-                model=model,
-                messages=[{"role": "user", "content": prompt}],
-            )
-            result.output = response.choices[0].message.content
+
+            if settings.openai_api_key == "mock":
+                prompt_preview = prompt[:80].replace("\n", " ")
+                result.output = f"[Mock response for: {prompt_preview}]"
+            else:
+                model = node.config.get("model", "gpt-4o")
+                response = await _get_openai_client().chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+                result.output = response.choices[0].message.content
 
         elif node.type == NodeType.api_action:
             url = node.config.get("url", "")
