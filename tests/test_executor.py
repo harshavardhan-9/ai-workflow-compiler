@@ -1,6 +1,6 @@
 import pytest
 import uuid
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 from typing import Any, Dict
 
 from src.parser.models import WorkflowDAG, WorkflowNode, NodeType
@@ -45,11 +45,14 @@ async def test_workflow_executor_happy_path(mock_db_session, run_context):
     executor = WorkflowExecutor()
     wf_id = uuid.uuid4()
 
-    with patch("src.executor.handlers.openai_client.chat.completions.create", new_callable=AsyncMock) as mock_create:
-        mock_create.return_value.choices = [
-            type("Choice", (), {"message": type("Message", (), {"content": "LLM response"})})()
-        ]
+    mock_create = AsyncMock()
+    mock_create.return_value.choices = [
+        type("Choice", (), {"message": type("Message", (), {"content": "LLM response"})})()
+    ]
+    mock_client = MagicMock()
+    mock_client.chat.completions.create = mock_create
 
+    with patch("src.executor.handlers._get_openai_client", return_value=mock_client):
         result = await executor.execute(wf_id, dag, run_context)
 
         assert result.status == ExecutionStatus.completed

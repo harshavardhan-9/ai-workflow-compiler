@@ -6,8 +6,15 @@ from openai import AsyncOpenAI
 from src.parser.models import WorkflowNode, NodeType
 from src.executor.models import StepResult, ExecutionStatus
 
-# Assuming OPENAI_API_KEY is handled by the AsyncOpenAI client implicitly via environment variables
-openai_client = AsyncOpenAI()
+# Lazily-initialised so tests can import this module without a real API key.
+_openai_client: AsyncOpenAI | None = None
+
+
+def _get_openai_client() -> AsyncOpenAI:
+    global _openai_client
+    if _openai_client is None:
+        _openai_client = AsyncOpenAI()
+    return _openai_client
 
 def safe_eval(expr: str, context: Dict[str, Any]) -> Any:
     # Safely evaluate a condition expression without builtins
@@ -27,7 +34,7 @@ async def execute_node(node: WorkflowNode, run_context: Dict[str, Any]) -> StepR
             prompt = Template(prompt_template).safe_substitute(**run_context)
             model = node.config.get("model", "gpt-4o")
             
-            response = await openai_client.chat.completions.create(
+            response = await _get_openai_client().chat.completions.create(
                 model=model,
                 messages=[{"role": "user", "content": prompt}],
             )
