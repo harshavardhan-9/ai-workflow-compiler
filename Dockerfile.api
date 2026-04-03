@@ -2,8 +2,11 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
+# psycopg2-binary is required by Alembic's sync DB URL (postgresql://)
+RUN pip install --no-cache-dir psycopg2-binary
+
 COPY . .
 
 RUN pip install --no-cache-dir -e ".[dev]"
 
-CMD alembic upgrade head && uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+CMD ["sh", "-c", "alembic upgrade head && uvicorn src.api.main:app --host 0.0.0.0 --port 8000"]
